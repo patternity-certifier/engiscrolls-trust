@@ -9,7 +9,7 @@ concurrency:
   cancel-in-progress: false
 env:
   # Reviewed Patternity/engiscrolls main revision that provides the signer and the pinned root.
-  ENGISCROLLS_REVISION: PENDING_RELEASE_MERGE
+  ENGISCROLLS_REVISION: 7d18b393da39ead51341a128449570dc2ca82fa6
   SNAPSHOT_FINGERPRINT: 5177B5F358D8C5E7C5079EDBBB3F522718CDCF12
 jobs:
   renew:
