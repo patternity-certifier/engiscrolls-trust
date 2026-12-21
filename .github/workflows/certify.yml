@@ -9,7 +9,7 @@ concurrency:
   cancel-in-progress: false
 env:
   # Reviewed Patternity/engiscrolls main revision that provides the certifier.
-  ENGISCROLLS_REVISION: e10581b865bb29d8ccc9c30377af6f619e780a27
+  ENGISCROLLS_REVISION: f3d472f11f30bad3bb3ec64d137f7389054bbcad
   ENGISCROLLS_ISSUER: patternity
   ENGISCROLLS_ISSUER_FINGERPRINT: F6262F04B86644FFF56A64609819459258B11CED
 jobs:
