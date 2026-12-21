@@ -1,0 +1,52 @@
+name: Renew trust snapshot
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: trust-snapshot
+  cancel-in-progress: false
+env:
+  # Reviewed Patternity/engiscrolls main revision that provides the signer and the pinned root.
+  ENGISCROLLS_REVISION: PENDING_RELEASE_MERGE
+  SNAPSHOT_FINGERPRINT: 5177B5F358D8C5E7C5079EDBBB3F522718CDCF12
+jobs:
+  renew:
+    if: github.repository == 'patternity-certifier/engiscrolls-trust'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Patternity/engiscrolls
+          ref: ${{ env.ENGISCROLLS_REVISION }}
+          path: engiscrolls
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+        working-directory: engiscrolls
+      - name: Sign the next snapshot with the delegated key
+        env:
+          SNAPSHOT_SIGNING_KEY: ${{ secrets.SNAPSHOT_SIGNING_KEY }}
+          SNAPSHOT_PASSPHRASE: ${{ secrets.SNAPSHOT_PASSPHRASE }}
+        run: |
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          mkdir -m 700 "$GNUPGHOME"
+          printf '%s' "$SNAPSHOT_PASSPHRASE" > "$GNUPGHOME/passphrase"
+          printf 'batch\npinentry-mode loopback\npassphrase-file %s\n' "$GNUPGHOME/passphrase" > "$GNUPGHOME/gpg.conf"
+          printf '%s\n' "$SNAPSHOT_SIGNING_KEY" | gpg --import 2>/dev/null
+          trap 'rm -rf "$GNUPGHOME"' EXIT
+          ./renew.sh
+      - name: Publish
+        run: |
+          git config user.name 'patternity-certifier'
+          git config user.email '372046868+patternity-certifier@users.noreply.github.com'
+          git add v3-snapshot.json
+          git commit -qm 'Renew EngiScrolls trust snapshot'
+          git push -q
