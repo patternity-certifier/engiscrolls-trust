@@ -1,0 +1,50 @@
+name: Certify pending decisions
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: certify
+  cancel-in-progress: false
+env:
+  # Reviewed Patternity/engiscrolls main revision that provides the certifier.
+  ENGISCROLLS_REVISION: e10581b865bb29d8ccc9c30377af6f619e780a27
+  ENGISCROLLS_ISSUER: patternity
+  ENGISCROLLS_ISSUER_FINGERPRINT: F6262F04B86644FFF56A64609819459258B11CED
+jobs:
+  certify:
+    if: github.repository == 'patternity-certifier/engiscrolls-trust'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Patternity/engiscrolls
+          ref: ${{ env.ENGISCROLLS_REVISION }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - name: Certify maintainer decisions
+        env:
+          ISSUER_SIGNING_KEY: ${{ secrets.ISSUER_SIGNING_KEY }}
+          ISSUER_PASSPHRASE: ${{ secrets.ISSUER_PASSPHRASE }}
+          ENGISCROLLS_CERTIFIER_TOKEN: ${{ secrets.CERTIFIER_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.CERTIFIER_TOKEN }}
+        run: |
+          if [ -z "$ISSUER_PASSPHRASE" ] || [ -z "$ISSUER_SIGNING_KEY" ] || [ -z "$ENGISCROLLS_CERTIFIER_TOKEN" ]; then
+            echo '::notice::Issuer secrets are not provisioned; no decision was processed.'
+            exit 0
+          fi
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          mkdir -m 700 "$GNUPGHOME" "$RUNNER_TEMP/state"
+          chmod 700 "$RUNNER_TEMP/state"
+          printf '%s' "$ISSUER_PASSPHRASE" > "$GNUPGHOME/passphrase"
+          printf 'batch\npinentry-mode loopback\npassphrase-file %s\n' "$GNUPGHOME/passphrase" > "$GNUPGHOME/gpg.conf"
+          printf '%s\n' "$ISSUER_SIGNING_KEY" | gpg --import 2>/dev/null
+          trap 'rm -rf "$GNUPGHOME"' EXIT
+          npx tsx scripts/v3/cli.ts certify-pending pinned online "$RUNNER_TEMP/state"
