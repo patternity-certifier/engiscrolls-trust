@@ -15,7 +15,9 @@
       ]
     }
   ],
-  "revokedCertificates": [],
+  "revokedCertificates": [
+    "a87b1808854229f81bb877545c138027"
+  ],
   "revokedRevisions": [],
   "suspensions": [],
   "rejections": []
