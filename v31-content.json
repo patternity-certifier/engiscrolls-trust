@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "keys": [
+    {
+      "issuer": "patternity-automated",
+      "fingerprint": "247ABDA8741B06DC8DC5EC1796E496A7FA6F11D5",
+      "publicKey": "-----BEGIN PGP PUBLIC KEY BLOCK-----\n\nmDMEaypwEhYJKwYBBAHaRw8BAQdAyu7Q1JwE6BXeC6oCtpABjSj7HmTP+VjU6T7j\nq6AZ86y0HEVuZ2lTY3JvbGxzIEF1dG9tYXRlZCBJc3N1ZXKImQQTFgoAQRYhBCR6\nvah0GwbcjcXsF5bklqf6bxHVBQJrKnASAhsDBQkB4TOABQsJCAcCAiICBhUKCQgL\nAgQWAgMBAh4HAheAAAoJEJbklqf6bxHV8kkA/0NfRM3pazAcXkpvdzQhqhwDUewO\nSncmUed2mo2L2lpEAPkBdAu3LV8Zhwji2WyNAst19UfM2srOTfIVXAZWWPGwDA==\n=65ZX\n-----END PGP PUBLIC KEY BLOCK-----\n",
+      "validFrom": "2026-12-22T12:37:17.000Z",
+      "validUntil": "2027-12-21T12:42:17.000Z",
+      "levels": [
+        "automated-validation"
+      ],
+      "formats": [
+        2
+      ]
+    }
+  ],
+  "revokedCertificates": [],
+  "revokedRevisions": [],
+  "suspensions": [],
+  "rejections": []
+}
