@@ -17,15 +17,6 @@
   ],
   "revokedCertificates": [],
   "revokedRevisions": [],
-  "suspensions": [
-    {
-      "id": "pilot-general-check",
-      "repositoryId": 1507262188,
-      "issuance": true,
-      "display": true,
-      "until": "2026-12-23T00:00:00.000Z",
-      "reason": "Pilot moderation check"
-    }
-  ],
+  "suspensions": [],
   "rejections": []
 }
