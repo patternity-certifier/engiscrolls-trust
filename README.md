@@ -1,16 +1,15 @@
-# EngiScrolls trust snapshot
+# EngiScrolls trust
 
-`v3-snapshot.json` is the current EngiScrolls 3.0 trust snapshot. Clients
-fetch it from the URL pinned in `scripts/trust/v3-root.json` of
-[Patternity/engiscrolls](https://github.com/Patternity/engiscrolls) and verify
-it against the pinned root key. This repository only hosts the file; its
-integrity comes from the signatures.
+Signed trust for [EngiScrolls 3.1](https://github.com/Patternity/engiscrolls/blob/main/docs/v31/ARCHITECTURE.md).
 
-- `content.json` holds the issuer keys, the certification account and
-  revocations. A change to issuer keys or the certification account needs a
-  new delegation signed by the offline root.
-- `delegation.json` is the root-signed delegation to the online snapshot key.
-  It pins the authority fields above.
-- The `Renew trust snapshot` workflow signs a new snapshot every day with the
-  delegated key, valid for seven days, and publishes it only after
-  verification against the pinned root. The root key is never used here.
+| File | Content |
+| --- | --- |
+| `v31-snapshot.json` | Trust Snapshot 2, valid for 7 days. It lists the issuer keys and the revocations, suspensions and rejections in force. |
+| `v31-content.json` | The unsigned content that the next snapshot will carry. |
+| `v31-delegation.json` | The offline root's delegation of the snapshot key, pinning the set of issuer keys. |
+
+Workflows:
+- **Renew trust snapshot 2** re-signs the snapshot daily.
+- **Moderate** applies one reject, revoke, suspend or unsuspend action, dispatched by a listed moderator, and publishes the next snapshot at once.
+
+The root key never enters CI. Appeals of moderation decisions are public issues in this repository.
